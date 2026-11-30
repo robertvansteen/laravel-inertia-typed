@@ -79,3 +79,6 @@ impl<M: TypedMiddleware> inertia::Middleware for Typed<M> {
         self.0.error_page()
     }
 }
+
+/// No shared props, for an application that shares nothing beyond the framework's own.
+impl SharedProps for () {}

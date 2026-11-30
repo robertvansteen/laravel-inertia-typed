@@ -1,0 +1,15 @@
+error[E0271]: expected `{async block@deferred_callback_wrong_type.rs:14:63}` to be a future that resolves to `u32`, but it resolves to `&str`
+  --> tests/ui/deferred_callback_wrong_type.rs:14:44
+   |
+14 |     page(A { stats: Deferred::default() }).defer(A::STATS, || async { "not a number" })
+   |                                            ^^^^^ expected `u32`, found `&str`
+   |
+note: required by a bound in `TypedPage::<P>::defer`
+  --> src/page.rs
+   |
+   | impl<P: InertiaPage> TypedPage<P> {
+...
+   |     pub fn defer<T, F, Fut>(self, key: Key<P, Deferred<T>>, callback: F) -> Self
+...
+   |         Fut: Future<Output = T> + Send + 'static,
+   |                     ^^^^^^^^^^ required by this bound in `TypedPage::<P>::defer`

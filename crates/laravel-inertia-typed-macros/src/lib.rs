@@ -198,6 +198,7 @@ fn expand_page(input: &DeriveInput) -> syn::Result<TokenStream2> {
 
     let mut keys = Vec::new();
     let mut later_names = Vec::new();
+    let mut later_fields = Vec::new();
     for field in &fields.named {
         let mut later = None;
         for attr in field.attrs.iter().filter(|attr| attr.path().is_ident("page")) {
@@ -262,6 +263,7 @@ fn expand_page(input: &DeriveInput) -> syn::Result<TokenStream2> {
             pub const #constant: ::laravel_inertia_typed::Key<Self, #ty> = ::laravel_inertia_typed::Key::__new(#name);
         });
         later_names.push(name);
+        later_fields.push(field_ident.clone());
     }
 
     let registration = registration(ident, &quote!(Page(<#ident as ::laravel_inertia_typed::InertiaPage>::COMPONENT)));
@@ -271,6 +273,10 @@ fn expand_page(input: &DeriveInput) -> syn::Result<TokenStream2> {
         impl ::laravel_inertia_typed::InertiaPage for #ident {
             const COMPONENT: &'static str = #component;
             const LATER_KEYS: &'static [&'static str] = &[#(#later_names),*];
+
+            fn __touch_later_fields(&self) {
+                #(let _ = &self.#later_fields;)*
+            }
         }
         #keys
         #registration

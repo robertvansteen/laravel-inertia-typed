@@ -63,3 +63,20 @@ async fn creating_a_user_flashes_a_toast(app: Application) {
         .component("Users/Show")
         .flash("toast", "Created Nuno.");
 }
+
+#[laravel::test]
+async fn the_index_defers_its_statistics(app: Application) {
+    let page = app
+        .get("/users")
+        .header("x-inertia", "true")
+        .header("x-inertia-version", "1")
+        .await
+        .assert_ok()
+        .assert_inertia();
+
+    page.component("Users/Index").has_count("users", 2).missing("stats").deferred("default", &["stats"]);
+
+    page.load_deferred_props()
+        .await
+        .equals("stats", serde_json::json!({ "total": 2, "domains": ["example.com"] }));
+}

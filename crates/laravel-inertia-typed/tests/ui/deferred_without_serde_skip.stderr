@@ -1,0 +1,37 @@
+error: add `#[serde(skip_serializing, default)]`: serde leaves a deferred field out, and ts-rs exports it as an optional key
+ --> tests/ui/deferred_without_serde_skip.rs:9:5
+  |
+9 |     stats: Deferred<u32>,
+  |     ^^^^^
+
+error[E0277]: the trait bound `Deferred<u32>: serde::Serialize` is not satisfied
+ --> tests/ui/deferred_without_serde_skip.rs:5:10
+  |
+5 | #[derive(Serialize, TS, InertiaPage)]
+  |          ^^^^^^^^^ the trait `Serialize` is not implemented for `Deferred<u32>`
+...
+8 |     #[page(deferred)]
+  |     - required by a bound introduced by this call
+  |
+  = note: for local types consider adding `#[derive(serde::Serialize)]` to your `Deferred<u32>` type
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+  = help: the following other types implement trait `Serialize`:
+            &'a T
+            &'a mut T
+            ()
+            (T,)
+            (T0, T1)
+            (T0, T1, T2)
+            (T0, T1, T2, T3)
+            (T0, T1, T2, T3, T4)
+          and $N others
+note: required by a bound in `_serde::ser::SerializeStruct::serialize_field`
+ --> $CARGO/serde_core-$VERSION/src/ser/mod.rs
+  |
+  | pub trait SerializeStruct {
+...
+  |     fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error>
+  |     where
+  |         T: ?Sized + Serialize;
+  |                     ^^^^^^^^^ required by this bound in `SerializeStruct::serialize_field`
+  = note: this error originates in the derive macro `Serialize` (in Nightly builds, run with -Z macro-backtrace for more info)

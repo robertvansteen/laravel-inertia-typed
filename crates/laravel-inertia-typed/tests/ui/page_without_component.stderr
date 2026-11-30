@@ -1,0 +1,5 @@
+error: name the page component with `#[page("Users/Show")]`: the path of its file under `resources/js/pages`, without the extension
+ --> tests/ui/page_without_component.rs:6:8
+  |
+6 | struct A {
+  |        ^

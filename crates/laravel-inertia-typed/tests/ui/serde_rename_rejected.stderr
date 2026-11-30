@@ -1,0 +1,5 @@
+error: `#[serde(rename_all)]` isn't allowed: TypeScript keys and validation error keys are the Rust field names, unchanged
+ --> tests/ui/serde_rename_rejected.rs:7:9
+  |
+7 | #[serde(rename_all = "camelCase")]
+  |         ^^^^^^^^^^

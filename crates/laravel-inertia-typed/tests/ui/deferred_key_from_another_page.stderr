@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/deferred_key_from_another_page.rs:22:50
+   |
+22 |     page(A { stats: Deferred::default() }).defer(B::STATS, || async { 1 })
+   |                                            ----- ^^^^^^^^ expected `Key<A, Deferred<{integer}>>`, found `Key<B, Deferred<u32>>`
+   |                                            |
+   |                                            arguments to this method are incorrect
+   |
+   = note: expected struct `Key<A, Deferred<{integer}>>`
+              found struct `Key<B, Deferred<u32>>`
+note: method defined here
+  --> src/page.rs
+   |
+   |     pub fn defer<T, F, Fut>(self, key: Key<P, Deferred<T>>, callback: F) -> Self
+   |            ^^^^^

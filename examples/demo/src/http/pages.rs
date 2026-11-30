@@ -1,6 +1,6 @@
 //! The props of every page, one struct per page component.
 
-use laravel_inertia_typed::InertiaPage;
+use laravel_inertia_typed::{Deferred, InertiaPage};
 use serde::Serialize;
 use ts_rs::TS;
 
@@ -15,3 +15,19 @@ pub struct UsersShow {
 #[derive(Serialize, TS, InertiaPage)]
 #[page("Users/Create")]
 pub struct UsersCreate {}
+
+/// Directory statistics, slow to compute, so the index loads them after it renders.
+#[derive(Serialize, TS)]
+pub struct Stats {
+    pub total: usize,
+    pub domains: Vec<String>,
+}
+
+#[derive(Serialize, TS, InertiaPage)]
+#[page("Users/Index")]
+pub struct UsersIndex {
+    pub users: Vec<User>,
+    #[page(deferred)]
+    #[serde(skip_serializing, default)]
+    pub stats: Deferred<Stats>,
+}

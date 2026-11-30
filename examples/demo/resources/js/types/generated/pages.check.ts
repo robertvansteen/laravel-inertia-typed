@@ -2,7 +2,9 @@
 
 import type { PageComponent } from './react';
 import Page_Users_Create from '../../pages/Users/Create';
+import Page_Users_Index from '../../pages/Users/Index';
 import Page_Users_Show from '../../pages/Users/Show';
 
 Page_Users_Create satisfies PageComponent<'Users/Create'>;
+Page_Users_Index satisfies PageComponent<'Users/Index'>;
 Page_Users_Show satisfies PageComponent<'Users/Show'>;

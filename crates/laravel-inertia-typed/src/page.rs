@@ -23,6 +23,11 @@ pub trait InertiaPage: Serialize + TS + 'static {
     /// [`TypedPage::lazy`].
     #[doc(hidden)]
     const LATER_KEYS: &'static [&'static str] = &[];
+
+    /// Reads the deferred and lazy marker fields, which serde skips, so they don't count as
+    /// never read.
+    #[doc(hidden)]
+    fn __touch_later_fields(&self) {}
 }
 
 /// Renders a typed page. This is the only sanctioned way to return an Inertia page: the raw
