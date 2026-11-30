@@ -16,10 +16,52 @@ const TOP_LEVEL: &[&str] = &["Route", "RouteMethod", "seg", "rest", "opt"];
 
 /// Words that can't name a top-level `const` in TypeScript.
 const KEYWORDS: &[&str] = &[
-    "break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "enum",
-    "export", "extends", "false", "finally", "for", "function", "if", "import", "in", "instanceof", "new", "null",
-    "return", "super", "switch", "this", "throw", "true", "try", "typeof", "var", "void", "while", "with", "yield",
-    "let", "static", "implements", "interface", "package", "private", "protected", "public", "await",
+    "break",
+    "case",
+    "catch",
+    "class",
+    "const",
+    "continue",
+    "debugger",
+    "default",
+    "delete",
+    "do",
+    "else",
+    "enum",
+    "export",
+    "extends",
+    "false",
+    "finally",
+    "for",
+    "function",
+    "if",
+    "import",
+    "in",
+    "instanceof",
+    "new",
+    "null",
+    "return",
+    "super",
+    "switch",
+    "this",
+    "throw",
+    "true",
+    "try",
+    "typeof",
+    "var",
+    "void",
+    "while",
+    "with",
+    "yield",
+    "let",
+    "static",
+    "implements",
+    "interface",
+    "package",
+    "private",
+    "protected",
+    "public",
+    "await",
 ];
 
 pub(super) fn generate(
@@ -32,11 +74,20 @@ pub(super) fn generate(
     let typed = registry::routes();
     let typed_handlers: BTreeSet<&str> = typed.iter().map(|route| route.handler).collect();
 
-    let crate_prefix = options.handler_prefix.split("::").next().map(|name| format!("{name}::"));
+    let crate_prefix = options
+        .handler_prefix
+        .split("::")
+        .next()
+        .map(|name| format!("{name}::"));
     let mut by_handler: BTreeMap<&str, Vec<&RouteInfo>> = BTreeMap::new();
     for info in table.iter() {
-        by_handler.entry(info.handler.as_str()).or_default().push(info);
-        let application = crate_prefix.as_deref().is_none_or(|prefix| info.handler.starts_with(prefix));
+        by_handler
+            .entry(info.handler.as_str())
+            .or_default()
+            .push(info);
+        let application = crate_prefix
+            .as_deref()
+            .is_none_or(|prefix| info.handler.starts_with(prefix));
         if application && !typed_handlers.contains(info.handler.as_str()) {
             warnings.push(format!(
                 "{} {} has no #[typed_route] handler ({}), so routes.ts has no helper for it",
@@ -67,12 +118,25 @@ pub(super) fn generate(
                 infos[0].uri
             ));
         }
-        let Some(helper) = helper(entry, infos[0], declarations, &mut used, &mut forms, problems) else {
+        let Some(helper) = helper(
+            entry,
+            infos[0],
+            declarations,
+            &mut used,
+            &mut forms,
+            problems,
+        ) else {
             continue;
         };
-        let name = entry.handler.strip_prefix(options.handler_prefix.as_str()).unwrap_or_else(|| {
-            entry.handler.split_once("::").map_or(entry.handler, |(_, rest)| rest)
-        });
+        let name = entry
+            .handler
+            .strip_prefix(options.handler_prefix.as_str())
+            .unwrap_or_else(|| {
+                entry
+                    .handler
+                    .split_once("::")
+                    .map_or(entry.handler, |(_, rest)| rest)
+            });
         let segments: Vec<&str> = name.split("::").collect();
         if let Err(problem) = tree.insert(&segments, helper) {
             problems.push(format!("{problem} (from {})", entry.handler));
@@ -157,7 +221,13 @@ fn helper(
     } else {
         let fields: Vec<String> = fields
             .iter()
-            .map(|(name, ts, optional)| format!("{}{}: {ts}", property(name), if *optional { "?" } else { "" }))
+            .map(|(name, ts, optional)| {
+                format!(
+                    "{}{}: {ts}",
+                    property(name),
+                    if *optional { "?" } else { "" }
+                )
+            })
             .collect();
         format!("params: {{ {} }}", fields.join("; "))
     };
@@ -190,8 +260,16 @@ fn fields(
     placeholders: &[&Placeholder],
 ) -> Result<Vec<(String, String, bool)>, String> {
     let untyped = |placeholder: &Placeholder| {
-        let ts = if placeholder.wildcard { "string" } else { "string | number" };
-        (placeholder.name.clone(), ts.to_owned(), placeholder.optional)
+        let ts = if placeholder.wildcard {
+            "string"
+        } else {
+            "string | number"
+        };
+        (
+            placeholder.name.clone(),
+            ts.to_owned(),
+            placeholder.optional,
+        )
     };
     let check = |placeholder: &Placeholder, param: &Param| {
         if placeholder.optional && !param.optional {
@@ -200,12 +278,19 @@ fn fields(
                 placeholder.name
             ))
         } else {
-            Ok((placeholder.name.clone(), param.ts.clone(), placeholder.optional))
+            Ok((
+                placeholder.name.clone(),
+                param.ts.clone(),
+                placeholder.optional,
+            ))
         }
     };
 
     match shape {
-        None => Ok(placeholders.iter().map(|placeholder| untyped(placeholder)).collect()),
+        None => Ok(placeholders
+            .iter()
+            .map(|placeholder| untyped(placeholder))
+            .collect()),
         Some(ParamsShape::Single(param)) => match placeholders {
             [placeholder] => Ok(vec![check(placeholder, param)?]),
             _ => Err(format!(
@@ -221,18 +306,29 @@ fn fields(
                     placeholders.len()
                 ));
             }
-            placeholders.iter().zip(params).map(|(placeholder, param)| check(placeholder, param)).collect()
+            placeholders
+                .iter()
+                .zip(params)
+                .map(|(placeholder, param)| check(placeholder, param))
+                .collect()
         }
         Some(ParamsShape::Struct(params)) => {
-            let names: BTreeSet<&str> = placeholders.iter().map(|placeholder| placeholder.name.as_str()).collect();
+            let names: BTreeSet<&str> = placeholders
+                .iter()
+                .map(|placeholder| placeholder.name.as_str())
+                .collect();
             if let Some((field, _)) = params.iter().find(|(field, _)| !names.contains(field)) {
-                return Err(format!("{handler}: the `Params` field `{field}` has no `{{{field}}}` placeholder"));
+                return Err(format!(
+                    "{handler}: the `Params` field `{field}` has no `{{{field}}}` placeholder"
+                ));
             }
             placeholders
                 .iter()
-                .map(|placeholder| match params.iter().find(|(field, _)| *field == placeholder.name) {
-                    Some((_, param)) => check(placeholder, param),
-                    None => Ok(untyped(placeholder)),
+                .map(|placeholder| {
+                    match params.iter().find(|(field, _)| *field == placeholder.name) {
+                        Some((_, param)) => check(placeholder, param),
+                        None => Ok(untyped(placeholder)),
+                    }
                 })
                 .collect()
         }
@@ -266,13 +362,21 @@ fn parse(pattern: &str) -> Vec<Part> {
             }
             '{' => {
                 let inner: String = chars.by_ref().take_while(|c| *c != '}').collect();
-                let (inner, optional) = inner.strip_suffix('?').map_or((inner.as_str(), false), |n| (n, true));
-                let (inner, wildcard) = inner.strip_prefix('*').map_or((inner, false), |n| (n, true));
+                let (inner, optional) = inner
+                    .strip_suffix('?')
+                    .map_or((inner.as_str(), false), |n| (n, true));
+                let (inner, wildcard) = inner
+                    .strip_prefix('*')
+                    .map_or((inner, false), |n| (n, true));
                 let name = inner.split_once(':').map_or(inner, |(name, _)| name);
                 if !text.is_empty() {
                     parts.push(Part::Text(std::mem::take(&mut text)));
                 }
-                parts.push(Part::Param(Placeholder { name: name.to_owned(), optional, wildcard }));
+                parts.push(Part::Param(Placeholder {
+                    name: name.to_owned(),
+                    optional,
+                    wildcard,
+                }));
             }
             _ => text.push(c),
         }
@@ -293,9 +397,19 @@ fn url(parts: &[Part], used: &mut Used) -> String {
     for (index, part) in parts.iter().enumerate() {
         match part {
             Part::Text(text) => {
-                let next_optional = matches!(parts.get(index + 1), Some(Part::Param(p)) if p.optional);
-                let text = if next_optional { text.strip_suffix('/').unwrap_or(text) } else { text };
-                out.push_str(&text.replace('\\', "\\\\").replace('`', "\\`").replace("${", "\\${"));
+                let next_optional =
+                    matches!(parts.get(index + 1), Some(Part::Param(p)) if p.optional);
+                let text = if next_optional {
+                    text.strip_suffix('/').unwrap_or(text)
+                } else {
+                    text
+                };
+                out.push_str(
+                    &text
+                        .replace('\\', "\\\\")
+                        .replace('`', "\\`")
+                        .replace("${", "\\${"),
+                );
             }
             Part::Param(placeholder) => {
                 let access = access(&placeholder.name);
@@ -318,16 +432,26 @@ fn url(parts: &[Part], used: &mut Used) -> String {
 
 fn is_identifier(name: &str) -> bool {
     let mut chars = name.chars();
-    chars.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_' || c == '$')
+    chars
+        .next()
+        .is_some_and(|c| c.is_ascii_alphabetic() || c == '_' || c == '$')
         && chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '$')
 }
 
 fn access(name: &str) -> String {
-    if is_identifier(name) { format!(".{name}") } else { format!("[{}]", quote(name)) }
+    if is_identifier(name) {
+        format!(".{name}")
+    } else {
+        format!("[{}]", quote(name))
+    }
 }
 
 fn property(name: &str) -> String {
-    if is_identifier(name) { name.to_owned() } else { quote(name) }
+    if is_identifier(name) {
+        name.to_owned()
+    } else {
+        quote(name)
+    }
 }
 
 fn quote(text: &str) -> String {
@@ -354,26 +478,40 @@ impl Tree {
                     vacant.insert(Node::Helper(helper));
                     Ok(())
                 }
-                std::collections::btree_map::Entry::Occupied(_) => {
-                    Err(format!("`{name}` names both a route helper and a module of route helpers"))
-                }
+                std::collections::btree_map::Entry::Occupied(_) => Err(format!(
+                    "`{name}` names both a route helper and a module of route helpers"
+                )),
             },
             [name, rest @ ..] => {
-                let node = self.children.entry((*name).to_owned()).or_insert_with(|| Node::Group(Tree::default()));
+                let node = self
+                    .children
+                    .entry((*name).to_owned())
+                    .or_insert_with(|| Node::Group(Tree::default()));
                 match node {
                     Node::Group(tree) => tree.insert(rest, helper),
-                    Node::Helper(_) => Err(format!("`{name}` names both a route helper and a module of route helpers")),
+                    Node::Helper(_) => Err(format!(
+                        "`{name}` names both a route helper and a module of route helpers"
+                    )),
                 }
             }
         }
     }
 }
 
-fn render(tree: &Tree, used: &Used, forms: &BTreeSet<String>, problems: &mut Vec<String>) -> String {
+fn render(
+    tree: &Tree,
+    used: &Used,
+    forms: &BTreeSet<String>,
+    problems: &mut Vec<String>,
+) -> String {
     let mut out = String::from(HEADER);
     if !forms.is_empty() {
         let forms: Vec<&str> = forms.iter().map(String::as_str).collect();
-        let _ = writeln!(out, "\nimport type {{ {} }} from './forms';", forms.join(", "));
+        let _ = writeln!(
+            out,
+            "\nimport type {{ {} }} from './forms';",
+            forms.join(", ")
+        );
     }
     out.push_str(
         "\nexport type RouteMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';\n\n\
@@ -406,13 +544,19 @@ fn render(tree: &Tree, used: &Used, forms: &BTreeSet<String>, problems: &mut Vec
             identifier.push('_');
         }
         if TOP_LEVEL.contains(&identifier.as_str()) {
-            problems.push(format!("the route helper `{name}` clashes with a name routes.ts declares"));
+            problems.push(format!(
+                "the route helper `{name}` clashes with a name routes.ts declares"
+            ));
             continue;
         }
         out.push('\n');
         match node {
             Node::Helper(helper) => {
-                let _ = writeln!(out, "/** {} */\nexport const {identifier} = {};", helper.doc, helper.code);
+                let _ = writeln!(
+                    out,
+                    "/** {} */\nexport const {identifier} = {};",
+                    helper.doc, helper.code
+                );
             }
             Node::Group(group) => {
                 let _ = write!(out, "export const {identifier} = ");
@@ -430,7 +574,13 @@ fn render_group(out: &mut String, tree: &Tree, depth: usize) {
     for (name, node) in &tree.children {
         match node {
             Node::Helper(helper) => {
-                let _ = writeln!(out, "{indent}/** {} */\n{indent}{}: {},", helper.doc, property(name), helper.code);
+                let _ = writeln!(
+                    out,
+                    "{indent}/** {} */\n{indent}{}: {},",
+                    helper.doc,
+                    property(name),
+                    helper.code
+                );
             }
             Node::Group(group) => {
                 let _ = write!(out, "{indent}{}: ", property(name));
@@ -453,13 +603,29 @@ mod tests {
             parse("/archive/{year}/{month?}/{*rest}/{post:slug}/{{x}}"),
             vec![
                 Part::Text("/archive/".into()),
-                Part::Param(Placeholder { name: "year".into(), optional: false, wildcard: false }),
+                Part::Param(Placeholder {
+                    name: "year".into(),
+                    optional: false,
+                    wildcard: false
+                }),
                 Part::Text("/".into()),
-                Part::Param(Placeholder { name: "month".into(), optional: true, wildcard: false }),
+                Part::Param(Placeholder {
+                    name: "month".into(),
+                    optional: true,
+                    wildcard: false
+                }),
                 Part::Text("/".into()),
-                Part::Param(Placeholder { name: "rest".into(), optional: false, wildcard: true }),
+                Part::Param(Placeholder {
+                    name: "rest".into(),
+                    optional: false,
+                    wildcard: true
+                }),
                 Part::Text("/".into()),
-                Part::Param(Placeholder { name: "post".into(), optional: false, wildcard: false }),
+                Part::Param(Placeholder {
+                    name: "post".into(),
+                    optional: false,
+                    wildcard: false
+                }),
                 Part::Text("/{x}".into()),
             ]
         );

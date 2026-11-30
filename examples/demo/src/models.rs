@@ -15,8 +15,16 @@ impl User {
     /// The demo's fixed directory.
     pub fn all() -> Vec<Self> {
         vec![
-            Self { id: 1, name: "Taylor".into(), email: "taylor@example.com".into() },
-            Self { id: 2, name: "Abigail".into(), email: "abigail@example.com".into() },
+            Self {
+                id: 1,
+                name: "Taylor".into(),
+                email: "taylor@example.com".into(),
+            },
+            Self {
+                id: 2,
+                name: "Abigail".into(),
+                email: "abigail@example.com".into(),
+            },
         ]
     }
 

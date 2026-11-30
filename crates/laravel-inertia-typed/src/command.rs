@@ -43,10 +43,17 @@ impl GenerateTypes {
                     stale.join(", ")
                 )));
             }
-            console.success(format!("The generated TypeScript in {} is up to date.", dir.display()));
+            console.success(format!(
+                "The generated TypeScript in {} is up to date.",
+                dir.display()
+            ));
         } else {
             generate::write(&root, &options, &output)?;
-            console.success(format!("Generated {} files in {}.", output.files.len(), dir.display()));
+            console.success(format!(
+                "Generated {} files in {}.",
+                output.files.len(),
+                dir.display()
+            ));
         }
         Ok(())
     }

@@ -10,12 +10,19 @@ async fn the_user_page_has_the_users_props(app: Application) {
         .assert_ok()
         .assert_inertia()
         .component("Users/Show")
-        .equals("user", serde_json::json!({ "id": 1, "name": "Taylor", "email": "taylor@example.com" }));
+        .equals(
+            "user",
+            serde_json::json!({ "id": 1, "name": "Taylor", "email": "taylor@example.com" }),
+        );
 }
 
 #[laravel::test]
 async fn an_unknown_user_is_not_found(app: Application) {
-    app.get("/users/99").header("x-inertia", "true").header("x-inertia-version", "1").await.assert_not_found();
+    app.get("/users/99")
+        .header("x-inertia", "true")
+        .header("x-inertia-version", "1")
+        .await
+        .assert_not_found();
 }
 
 #[laravel::test]
@@ -74,9 +81,13 @@ async fn the_index_defers_its_statistics(app: Application) {
         .assert_ok()
         .assert_inertia();
 
-    page.component("Users/Index").has_count("users", 2).missing("stats").deferred("default", &["stats"]);
+    page.component("Users/Index")
+        .has_count("users", 2)
+        .missing("stats")
+        .deferred("default", &["stats"]);
 
-    page.load_deferred_props()
-        .await
-        .equals("stats", serde_json::json!({ "total": 2, "domains": ["example.com"] }));
+    page.load_deferred_props().await.equals(
+        "stats",
+        serde_json::json!({ "total": 2, "domains": ["example.com"] }),
+    );
 }

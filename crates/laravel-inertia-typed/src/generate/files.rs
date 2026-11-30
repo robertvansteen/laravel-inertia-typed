@@ -99,7 +99,10 @@ pub(super) fn render(
     let mut files = BTreeMap::new();
 
     files.insert("models.ts", {
-        let names: Vec<&str> = declarations.names().filter(|name| owner(name) == "models").collect();
+        let names: Vec<&str> = declarations
+            .names()
+            .filter(|name| owner(name) == "models")
+            .collect();
         let mut out = module(declarations, "models", &names, &owner, &[]);
         if names.is_empty() {
             out.push_str("export {};\n");
@@ -109,13 +112,23 @@ pub(super) fn render(
 
     files.insert("pages.ts", {
         let names: Vec<&str> = roots.pages.iter().map(|(_, name)| name.as_str()).collect();
-        let mut out = module(declarations, "pages", &names, &owner, &[("shared", "SharedPageProps")]);
-        out.push_str("\n/** Every page component, by name, with its own props. */\nexport type Pages = {\n");
+        let mut out = module(
+            declarations,
+            "pages",
+            &names,
+            &owner,
+            &[("shared", "SharedPageProps")],
+        );
+        out.push_str(
+            "\n/** Every page component, by name, with its own props. */\nexport type Pages = {\n",
+        );
         for (component, name) in &roots.pages {
             let _ = writeln!(out, "    '{component}': {name},");
         }
         out.push_str("};\n\nexport type PageName = keyof Pages;\n\n");
-        out.push_str("/** The props a page component receives: its own, then the shared props. */\n");
+        out.push_str(
+            "/** The props a page component receives: its own, then the shared props. */\n",
+        );
         out.push_str("export type PageProps<K extends PageName> = Pages[K] & SharedPageProps;\n");
         out
     });
@@ -199,7 +212,11 @@ fn module(
     }
     for (from, names) in &imports {
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
-        let _ = writeln!(out, "import type {{ {} }} from './{from}';", names.join(", "));
+        let _ = writeln!(
+            out,
+            "import type {{ {} }} from './{from}';",
+            names.join(", ")
+        );
     }
     for name in names {
         if let Some(declaration) = declarations.get(name) {
@@ -219,15 +236,27 @@ fn pages_check(roots: &Roots, options: &Options) -> String {
     out.push_str("\nimport type { PageComponent } from './react';\n");
     let identifier = |component: &str| {
         let mut identifier = String::from("Page_");
-        identifier.extend(component.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }));
+        identifier.extend(
+            component
+                .chars()
+                .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }),
+        );
         identifier
     };
     for (component, _) in &roots.pages {
-        let _ = writeln!(out, "import {} from '{pages_dir}/{component}';", identifier(component));
+        let _ = writeln!(
+            out,
+            "import {} from '{pages_dir}/{component}';",
+            identifier(component)
+        );
     }
     out.push('\n');
     for (component, _) in &roots.pages {
-        let _ = writeln!(out, "{} satisfies PageComponent<'{component}'>;", identifier(component));
+        let _ = writeln!(
+            out,
+            "{} satisfies PageComponent<'{component}'>;",
+            identifier(component)
+        );
     }
     if roots.pages.is_empty() {
         out.push_str("export {};\n");
@@ -240,8 +269,13 @@ fn relative(from: &Path, to: &Path) -> String {
     let from: Vec<Component<'_>> = from.components().collect();
     let to: Vec<Component<'_>> = to.components().collect();
     let common = from.iter().zip(&to).take_while(|(a, b)| a == b).count();
-    let mut parts: Vec<String> = std::iter::repeat_n("..".to_owned(), from.len() - common).collect();
-    parts.extend(to[common..].iter().map(|part| part.as_os_str().to_string_lossy().into_owned()));
+    let mut parts: Vec<String> =
+        std::iter::repeat_n("..".to_owned(), from.len() - common).collect();
+    parts.extend(
+        to[common..]
+            .iter()
+            .map(|part| part.as_os_str().to_string_lossy().into_owned()),
+    );
     if parts.first().is_none_or(|first| first != "..") {
         parts.insert(0, ".".to_owned());
     }

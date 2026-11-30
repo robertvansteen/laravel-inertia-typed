@@ -71,7 +71,10 @@ fn routes(route: &mut Router) {
 #[tokio::test]
 async fn every_problem_is_reported() {
     let app = support::app(routes);
-    let options = Options { handler_prefix: "generate_errors::handlers::".to_owned(), ..Options::default() };
+    let options = Options {
+        handler_prefix: "generate_errors::handlers::".to_owned(),
+        ..Options::default()
+    };
     let error = generate(app.routes(), &options).expect_err("generation fails");
     let report = error.to_string();
 
@@ -84,6 +87,9 @@ async fn every_problem_is_reported() {
         "both declare the page `Same`",
         "both derive `SharedProps`, but an application shares one type",
     ] {
-        assert!(report.contains(expected), "missing {expected:?} in:\n{report}");
+        assert!(
+            report.contains(expected),
+            "missing {expected:?} in:\n{report}"
+        );
     }
 }

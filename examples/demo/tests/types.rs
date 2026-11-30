@@ -14,14 +14,19 @@ fn root() -> &'static Path {
 fn the_generated_typescript_is_fresh(app: Application) {
     let options = Options::default();
     let output = generate(app.routes(), &options).unwrap_or_else(|error| panic!("{error}"));
-    let stale = stale_files(root(), &options, &output).expect("the generated directory is readable");
+    let stale =
+        stale_files(root(), &options, &output).expect("the generated directory is readable");
 
-    assert!(stale.is_empty(), "stale generated files: {stale:?}; run `cargo run -- types:generate`");
+    assert!(
+        stale.is_empty(),
+        "stale generated files: {stale:?}; run `cargo run -- types:generate`"
+    );
 }
 
 #[laravel::test]
 fn every_page_has_a_file_and_every_file_a_page() {
-    let pages = check_pages(&root().join("resources/js/pages")).expect("the pages directory is readable");
+    let pages =
+        check_pages(&root().join("resources/js/pages")).expect("the pages directory is readable");
 
     assert!(
         pages.missing.is_empty(),

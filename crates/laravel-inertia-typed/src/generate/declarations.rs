@@ -13,7 +13,9 @@ pub struct Declarations {
 
 impl std::fmt::Debug for Declarations {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Declarations").field("declared", &self.declared.keys()).finish_non_exhaustive()
+        f.debug_struct("Declarations")
+            .field("declared", &self.declared.keys())
+            .finish_non_exhaustive()
     }
 }
 
@@ -85,7 +87,14 @@ impl Declarations {
         let mut references = references.names;
         references.remove(&name);
 
-        self.declared.insert(name, Declaration { rust, text, references });
+        self.declared.insert(
+            name,
+            Declaration {
+                rust,
+                text,
+                references,
+            },
+        );
     }
 }
 

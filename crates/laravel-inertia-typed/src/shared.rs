@@ -24,7 +24,10 @@ pub trait TypedMiddleware: Send + Sync + 'static {
     type Shared: SharedProps;
 
     /// The props shared with every page. It runs on every request through this middleware.
-    fn share(&self, request: &Request) -> impl Future<Output = laravel::Result<Self::Shared>> + Send;
+    fn share(
+        &self,
+        request: &Request,
+    ) -> impl Future<Output = laravel::Result<Self::Shared>> + Send;
 
     /// See `laravel::inertia::Middleware::root_view`.
     ///

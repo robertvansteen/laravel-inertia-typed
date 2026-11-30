@@ -28,7 +28,10 @@ impl PageFiles {
 pub fn check_pages(pages_dir: &Path) -> std::io::Result<PageFiles> {
     let mut files = BTreeSet::new();
     walk(pages_dir, pages_dir, &mut files)?;
-    let registered: BTreeSet<String> = crate::registry::pages().into_iter().map(str::to_owned).collect();
+    let registered: BTreeSet<String> = crate::registry::pages()
+        .into_iter()
+        .map(str::to_owned)
+        .collect();
 
     Ok(PageFiles {
         missing: registered.difference(&files).cloned().collect(),
@@ -39,15 +42,19 @@ pub fn check_pages(pages_dir: &Path) -> std::io::Result<PageFiles> {
 fn walk(root: &Path, dir: &Path, files: &mut BTreeSet<String>) -> std::io::Result<()> {
     for entry in std::fs::read_dir(dir)? {
         let path = entry?.path();
-        let name = path.file_name().and_then(|name| name.to_str()).unwrap_or_default();
+        let name = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or_default();
         if name.starts_with('_') || name == "components" {
             continue;
         }
         if path.is_dir() {
             walk(root, &path, files)?;
-        } else if let (Some("tsx"), Ok(relative)) =
-            (path.extension().and_then(|extension| extension.to_str()), path.strip_prefix(root))
-        {
+        } else if let (Some("tsx"), Ok(relative)) = (
+            path.extension().and_then(|extension| extension.to_str()),
+            path.strip_prefix(root),
+        ) {
             let component: Vec<String> = relative
                 .with_extension("")
                 .components()

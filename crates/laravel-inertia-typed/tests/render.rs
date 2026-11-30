@@ -21,11 +21,17 @@ struct Report {
 }
 
 fn report() -> Report {
-    Report { title: "Q3".into(), rows: Deferred::default(), total: Lazy::default() }
+    Report {
+        title: "Q3".into(),
+        rows: Deferred::default(),
+        total: Lazy::default(),
+    }
 }
 
 async fn complete() -> TypedPage<Report> {
-    page(report()).defer(Report::ROWS, || async { vec![1, 2] }).lazy(Report::TOTAL, || async { 3 })
+    page(report())
+        .defer(Report::ROWS, || async { vec![1, 2] })
+        .lazy(Report::TOTAL, || async { 3 })
 }
 
 async fn forgets_the_deferred_rows() -> TypedPage<Report> {
@@ -38,13 +44,18 @@ fn routes(route: &mut Router) {
 }
 
 fn inertia(app: &laravel::Application, uri: &str) -> laravel::testing::TestRequest {
-    app.get(uri).header("x-inertia", "true").header("x-inertia-version", "1")
+    app.get(uri)
+        .header("x-inertia", "true")
+        .header("x-inertia-version", "1")
 }
 
 #[tokio::test]
 async fn a_page_sends_its_props_and_defers_the_deferred_ones() {
     let app = support::app(routes);
-    let page = inertia(&app, "/complete").await.assert_ok().assert_inertia();
+    let page = inertia(&app, "/complete")
+        .await
+        .assert_ok()
+        .assert_inertia();
 
     page.component("Reports/Show")
         .equals("title", "Q3")
@@ -72,5 +83,8 @@ fn the_derive_lists_the_keys_the_handler_supplies() {
 fn deferred_keys_are_optional_and_lazy_keys_required_in_typescript() {
     let cfg = laravel_inertia_typed::generate::ts_config();
 
-    assert_eq!(Report::decl(&cfg), "type Report = { title: string, rows?: Array<number>, total: number, };");
+    assert_eq!(
+        Report::decl(&cfg),
+        "type Report = { title: string, rows?: Array<number>, total: number, };"
+    );
 }

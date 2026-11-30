@@ -65,7 +65,9 @@ mod params;
 pub mod registry;
 mod shared;
 
-pub use laravel_inertia_typed_macros::{FlashData, FormInput, InertiaPage, RouteParams, SharedProps, typed_route};
+pub use laravel_inertia_typed_macros::{
+    FlashData, FormInput, InertiaPage, RouteParams, SharedProps, typed_route,
+};
 pub use ts_rs::{self, TS};
 
 pub use crate::command::GenerateTypes;

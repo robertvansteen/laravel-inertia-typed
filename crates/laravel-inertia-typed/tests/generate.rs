@@ -68,11 +68,16 @@ pub mod handlers {
         use crate::{Author, NewPost, PostsShow, Role};
 
         #[typed_route]
-        pub async fn show(Params((post, comment)): Params<(u64, u32)>) -> laravel::Result<TypedPage<PostsShow>> {
+        pub async fn show(
+            Params((post, comment)): Params<(u64, u32)>,
+        ) -> laravel::Result<TypedPage<PostsShow>> {
             let _ = (post, comment);
             Ok(page(PostsShow {
                 title: "Hello".into(),
-                author: Author { name: "Taylor".into(), role: Role::Admin },
+                author: Author {
+                    name: "Taylor".into(),
+                    role: Role::Admin,
+                },
                 tags: vec![],
                 score: None,
             }))
@@ -130,7 +135,10 @@ fn routes(route: &mut Router) {
 }
 
 fn options() -> Options {
-    Options { handler_prefix: "generate::handlers::".to_owned(), ..Options::default() }
+    Options {
+        handler_prefix: "generate::handlers::".to_owned(),
+        ..Options::default()
+    }
 }
 
 #[tokio::test]
@@ -149,12 +157,18 @@ async fn generates_every_file_as_the_snapshots_show() {
             mismatched.push(*name);
         }
     }
-    assert!(mismatched.is_empty(), "these files differ from tests/snapshots: {mismatched:?}");
+    assert!(
+        mismatched.is_empty(),
+        "these files differ from tests/snapshots: {mismatched:?}"
+    );
 }
 
 #[tokio::test]
 async fn generation_is_deterministic() {
     let app = support::app(routes);
 
-    assert_eq!(generate(app.routes(), &options()), generate(app.routes(), &options()));
+    assert_eq!(
+        generate(app.routes(), &options()),
+        generate(app.routes(), &options())
+    );
 }

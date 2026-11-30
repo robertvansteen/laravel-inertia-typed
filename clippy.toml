@@ -1,0 +1,11 @@
+# Untyped Inertia entry points. Render pages with `laravel_inertia_typed::page`, whose props are
+# a registered struct that `types:generate` turns into TypeScript.
+disallowed-methods = [
+    { path = "laravel::inertia::render", reason = "untyped props: return `laravel_inertia_typed::page(props)` instead" },
+    { path = "laravel::inertia::Inertia::render", reason = "untyped props: return `laravel_inertia_typed::page(props)` instead" },
+    { path = "inertia::Inertia::render", reason = "untyped props: return `laravel_inertia_typed::page(props)` instead" },
+    { path = "laravel::routing::Router::inertia", reason = "a handler-less page has no typed props or route helper: route a `#[typed_route]` handler that returns `page(props)`" },
+]
+disallowed-macros = [
+    { path = "laravel::inertia::props", reason = "untyped props: declare a `#[derive(Serialize, TS, InertiaPage)]` struct instead" },
+]

@@ -1,0 +1,13 @@
+# Code the root clippy.toml must reject. `scripts/negative.sh` runs Clippy here and expects each
+# disallowed path to fire; it is not a workspace member, so the workspace's own Clippy run stays clean.
+[package]
+name = "clippy-denied"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+laravel = { package = "laravel-rust", version = "=0.1.0" }
+inertia = { package = "inertia-laravel-rust", version = "=0.1.0", default-features = false }

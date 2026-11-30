@@ -45,7 +45,10 @@ pub trait InertiaPage: Serialize + TS + 'static {
 pub fn page<P: InertiaPage>(props: P) -> TypedPage<P> {
     TypedPage {
         props: props.into_props().map_err(|error| {
-            format!("the props of the `{}` page can't be serialized: {error}", P::COMPONENT)
+            format!(
+                "the props of the `{}` page can't be serialized: {error}",
+                P::COMPONENT
+            )
         }),
         missing: P::LATER_KEYS.to_vec(),
         adjustments: Vec::new(),
@@ -162,7 +165,10 @@ impl<P: InertiaPage> TypedPage<P> {
             Err(message) => Props::new().with("props", failing(message)),
         };
 
-        #[allow(clippy::disallowed_methods, reason = "the typed wrapper is the sanctioned caller")]
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "the typed wrapper is the sanctioned caller"
+        )]
         let mut page = inertia::render(P::COMPONENT, props);
         for adjust in self.adjustments {
             page = adjust(page);
@@ -202,7 +208,10 @@ impl<P, F> Key<P, F> {
     #[doc(hidden)]
     #[must_use]
     pub const fn __new(name: &'static str) -> Self {
-        Self { name, marker: PhantomData }
+        Self {
+            name,
+            marker: PhantomData,
+        }
     }
 
     /// The prop's key.

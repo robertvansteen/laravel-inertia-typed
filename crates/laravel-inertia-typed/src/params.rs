@@ -52,17 +52,25 @@ macro_rules! scalars {
     ($($t:ty),*) => { $(impl RouteScalar for $t {})* };
 }
 
-scalars!(u8, u16, u32, u64, u128, usize, i8, i16, i32, i64, i128, isize, String, bool, char);
+scalars!(
+    u8, u16, u32, u64, u128, usize, i8, i16, i32, i64, i128, isize, String, bool, char
+);
 
 impl<T: RouteScalar> RouteParam for T {
     fn param(cfg: &Config) -> Param {
-        Param { ts: T::inline(cfg), optional: false }
+        Param {
+            ts: T::inline(cfg),
+            optional: false,
+        }
     }
 }
 
 impl<T: RouteScalar> RouteParam for Option<T> {
     fn param(cfg: &Config) -> Param {
-        Param { ts: T::inline(cfg), optional: true }
+        Param {
+            ts: T::inline(cfg),
+            optional: true,
+        }
     }
 }
 
@@ -84,4 +92,11 @@ macro_rules! tuples {
     };
 }
 
-tuples!((A), (A, B), (A, B, C), (A, B, C, D), (A, B, C, D, E), (A, B, C, D, E, F));
+tuples!(
+    (A),
+    (A, B),
+    (A, B, C),
+    (A, B, C, D),
+    (A, B, C, D, E),
+    (A, B, C, D, E, F)
+);

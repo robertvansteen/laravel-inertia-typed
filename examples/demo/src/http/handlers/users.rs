@@ -10,13 +10,23 @@ use crate::models::User;
 
 #[typed_route]
 pub async fn index() -> TypedPage<UsersIndex> {
-    page(UsersIndex { users: User::all(), stats: Deferred::default() }).defer(UsersIndex::STATS, || async {
+    page(UsersIndex {
+        users: User::all(),
+        stats: Deferred::default(),
+    })
+    .defer(UsersIndex::STATS, || async {
         let users = User::all();
-        let mut domains: Vec<String> =
-            users.iter().filter_map(|user| user.email.split_once('@')).map(|(_, domain)| domain.to_owned()).collect();
+        let mut domains: Vec<String> = users
+            .iter()
+            .filter_map(|user| user.email.split_once('@'))
+            .map(|(_, domain)| domain.to_owned())
+            .collect();
         domains.sort();
         domains.dedup();
-        Stats { total: users.len(), domains }
+        Stats {
+            total: users.len(),
+            domains,
+        }
     })
 }
 
@@ -33,6 +43,8 @@ pub async fn create() -> TypedPage<UsersCreate> {
 
 #[typed_route]
 pub async fn store(Valid(input): Valid<CreateUser>) -> laravel::Result<Redirect> {
-    flash(Toast { toast: format!("Created {}.", input.name) })?;
+    flash(Toast {
+        toast: format!("Created {}.", input.name),
+    })?;
     Ok(Redirect::to("/users/1"))
 }
