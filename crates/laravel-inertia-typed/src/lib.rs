@@ -63,6 +63,9 @@ mod page;
 mod pages;
 mod params;
 pub mod registry;
+#[cfg(feature = "runtime-check")]
+pub mod runtime_check;
+mod schema;
 mod shared;
 
 pub use laravel_inertia_typed_macros::{
@@ -84,6 +87,7 @@ pub mod __private {
 
     pub use crate::generate::Declarations;
     pub use crate::registry::{Kind, RouteEntry, TypeEntry};
+    pub use crate::schema::{Probe, SchemaFn, ViaFallback, ViaJsonSchema};
 
     /// Declares `T` for the registry.
     pub fn declare<T: ts_rs::TS + 'static>(declarations: &mut Declarations) -> String {

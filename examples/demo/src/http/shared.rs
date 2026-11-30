@@ -6,6 +6,7 @@ use ts_rs::TS;
 
 /// Props shared with every page.
 #[derive(Serialize, TS, SharedProps)]
+#[cfg_attr(feature = "runtime-check", derive(schemars::JsonSchema))]
 pub struct Shared {
     pub app_name: String,
     pub users_count: usize,
@@ -13,6 +14,7 @@ pub struct Shared {
 
 /// A one-off notification for the next page.
 #[derive(Serialize, TS, FlashData)]
+#[cfg_attr(feature = "runtime-check", derive(schemars::JsonSchema))]
 pub struct Toast {
     pub toast: String,
 }

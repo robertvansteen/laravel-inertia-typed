@@ -23,9 +23,14 @@ cargo fmt --all --check
 
 step "clippy, warnings denied"
 cargo clippy --workspace --all-targets -- -D warnings
+cargo clippy --workspace --all-targets --all-features -- -D warnings
 
 step "tests"
 cargo test --workspace
+cargo test -p laravel-inertia-typed --features runtime-check
+
+step "release build, where the runtime check passes responses through"
+cargo build --release --workspace
 
 step "generated TypeScript matches the Rust types"
 (cd "$DEMO" && cargo run -q -- types:generate)

@@ -4,6 +4,8 @@ disallowed-methods = [
     { path = "laravel::inertia::render", reason = "untyped props: return `laravel_inertia_typed::page(props)` instead" },
     { path = "laravel::inertia::Inertia::render", reason = "untyped props: return `laravel_inertia_typed::page(props)` instead" },
     { path = "inertia::Inertia::render", reason = "untyped props: return `laravel_inertia_typed::page(props)` instead" },
+    { path = "laravel::inertia::Inertia::share", reason = "an untyped prop on one page: put it in the page's struct, or in the `SharedProps` type" },
+    { path = "laravel::inertia::Page::with", reason = "an untyped prop: add a field to the page's struct, or a `#[page(deferred)]`/`#[page(lazy)]` field" },
     { path = "laravel::routing::Router::inertia", reason = "a handler-less page has no typed props or route helper: route a `#[typed_route]` handler that returns `page(props)`" },
 ]
 disallowed-macros = [

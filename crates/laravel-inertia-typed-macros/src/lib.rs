@@ -173,6 +173,14 @@ fn registration(ident: &syn::Ident, kind: &TokenStream2) -> TokenStream2 {
                 kind: ::laravel_inertia_typed::__private::Kind::#kind,
                 declare: ::laravel_inertia_typed::__private::declare::<#ident>,
                 rust: ::laravel_inertia_typed::__private::type_name::<#ident>,
+                schema: {
+                    fn schema() -> ::laravel_inertia_typed::__private::SchemaFn {
+                        #[allow(unused_imports)]
+                        use ::laravel_inertia_typed::__private::{ViaFallback as _, ViaJsonSchema as _};
+                        (&&::laravel_inertia_typed::__private::Probe::<#ident>::new()).schema()
+                    }
+                    schema
+                },
                 location: ::core::concat!(::core::file!(), ":", ::core::line!()),
             }
         }
@@ -403,7 +411,7 @@ fn single_argument(segment: &syn::PathSegment, span: Span) -> syn::Result<&Type>
     ))
 }
 
-fn expand_route(mut item: ItemFn) -> syn::Result<TokenStream2> {
+fn expand_route(item: ItemFn) -> syn::Result<TokenStream2> {
     let sig = &item.sig;
     if sig.asyncness.is_none() {
         return Err(Error::new(
@@ -486,6 +494,7 @@ fn expand_route(mut item: ItemFn) -> syn::Result<TokenStream2> {
     };
 
     let name = sig.ident.to_string();
+    let ident = &sig.ident;
     let params = match params {
         Some(ty) => {
             quote_spanned!(ty.span()=> ::core::option::Option::Some(::laravel_inertia_typed::__private::params::<#ty>))
@@ -516,6 +525,7 @@ fn expand_route(mut item: ItemFn) -> syn::Result<TokenStream2> {
         ::laravel_inertia_typed::__private::inventory::submit! {
             ::laravel_inertia_typed::__private::RouteEntry {
                 handler: ::core::concat!(::core::module_path!(), "::", #name),
+                routes: |table| table.handled_by(#ident).cloned().collect(),
                 params: #params,
                 input: #input,
                 page: #page,
@@ -523,9 +533,11 @@ fn expand_route(mut item: ItemFn) -> syn::Result<TokenStream2> {
             }
         }
     };
-    let block = &item.block;
-    item.block = syn::parse_quote!({ #registration #block });
-    Ok(quote!(#item))
+    // Next to the function, not inside it: a parameter binding may shadow the function's name.
+    Ok(quote! {
+        #item
+        const _: () = { #registration };
+    })
 }
 
 /// The `P` of a `TypedPage<P>` return type, directly or inside a `Result`. Returning the untyped

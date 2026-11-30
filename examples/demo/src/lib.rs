@@ -12,6 +12,8 @@ pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
+                #[cfg(feature = "runtime-check")]
+                web.append(laravel_inertia_typed::runtime_check::RuntimeCheck);
                 web.append(laravel_inertia_typed::middleware(
                     http::middleware::HandleInertiaRequests,
                 ));

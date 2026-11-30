@@ -42,7 +42,8 @@ reset() { git checkout -q -- . && git clean -fdq -e node_modules; }
 echo "Clippy denies the untyped Inertia APIs"
 clippy=$(cd fixtures/clippy-denied && cargo clippy -q 2>&1 || true)
 for path in 'laravel::inertia::render' 'laravel::inertia::Inertia::render' 'inertia::Inertia::render' \
-    'laravel::routing::Router::inertia' 'laravel::inertia::props'; do
+    'laravel::inertia::Inertia::share' 'laravel::inertia::Page::with' 'laravel::routing::Router::inertia' \
+    'laravel::inertia::props'; do
     if printf '%s' "$clippy" | grep -qF "disallowed method \`$path\`" ||
         printf '%s' "$clippy" | grep -qF "disallowed macro \`$path\`"; then
         pass "clippy: $path"

@@ -51,6 +51,10 @@ pub struct Notice {
 pub struct NewPost {
     pub title: String,
     pub body: Option<String>,
+    // `Sometimes<T>` is a laravel type, so it can't implement `TS`; `as` and `optional` type it
+    // as a key the form may leave out.
+    #[ts(as = "Option<String>", optional)]
+    pub nickname: laravel::validation::Sometimes<String>,
 }
 
 #[derive(Deserialize, TS, RouteParams)]

@@ -7,23 +7,27 @@ use ts_rs::TS;
 use crate::models::User;
 
 #[derive(Serialize, TS, InertiaPage)]
+#[cfg_attr(feature = "runtime-check", derive(schemars::JsonSchema))]
 #[page("Users/Show")]
 pub struct UsersShow {
     pub user: User,
 }
 
 #[derive(Serialize, TS, InertiaPage)]
+#[cfg_attr(feature = "runtime-check", derive(schemars::JsonSchema))]
 #[page("Users/Create")]
 pub struct UsersCreate {}
 
 /// Directory statistics, slow to compute, so the index loads them after it renders.
 #[derive(Serialize, TS)]
+#[cfg_attr(feature = "runtime-check", derive(schemars::JsonSchema))]
 pub struct Stats {
     pub total: usize,
     pub domains: Vec<String>,
 }
 
 #[derive(Serialize, TS, InertiaPage)]
+#[cfg_attr(feature = "runtime-check", derive(schemars::JsonSchema))]
 #[page("Users/Index")]
 pub struct UsersIndex {
     pub users: Vec<User>,

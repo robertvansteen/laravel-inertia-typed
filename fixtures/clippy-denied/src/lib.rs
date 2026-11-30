@@ -20,3 +20,8 @@ pub fn handlerless(route: &mut Router) {
 pub fn core_crate(inertia: &::inertia::Inertia) -> ::inertia::Response {
     inertia.render("Users/Show", ())
 }
+
+pub async fn shared(inertia: Inertia) -> Page {
+    inertia.share("extra", 1);
+    inertia::render("Users/Show", ()).with("more", 2)
+}

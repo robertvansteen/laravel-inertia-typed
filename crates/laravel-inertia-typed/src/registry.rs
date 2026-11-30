@@ -30,6 +30,9 @@ pub struct TypeEntry {
     pub declare: fn(&mut Declarations) -> String,
     /// The Rust type's path.
     pub rust: fn() -> &'static str,
+    /// The type's JSON Schema, when it derives `schemars::JsonSchema` and the `runtime-check`
+    /// feature is on.
+    pub schema: fn() -> crate::schema::SchemaFn,
     /// Where the type is declared, as `file:line`.
     pub location: &'static str,
 }
@@ -40,6 +43,8 @@ pub struct RouteEntry {
     /// The handler's path, in the form `route:list` prints it, such as
     /// `app::http::handlers::users::show`.
     pub handler: &'static str,
+    /// The routes this handler handles, found by its type rather than its path.
+    pub routes: fn(&laravel::routing::RouteTable) -> Vec<laravel::routing::RouteInfo>,
     /// The shape of the handler's `Params<T>`, if it takes one.
     pub params: Option<fn(&Config) -> ParamsShape>,
     /// The TypeScript name of the handler's `Valid<T>` input, if it takes one.

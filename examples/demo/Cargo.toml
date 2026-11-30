@@ -18,3 +18,10 @@ serde.workspace = true
 serde_json.workspace = true
 laravel-inertia-typed = { path = "../../crates/laravel-inertia-typed" }
 ts-rs = "12"
+schemars = { version = "1", optional = true }
+
+[features]
+# The development check of outgoing pages against their props types. It does nothing in release
+# builds, so it can stay on by default.
+default = ["runtime-check"]
+runtime-check = ["laravel-inertia-typed/runtime-check", "dep:schemars"]

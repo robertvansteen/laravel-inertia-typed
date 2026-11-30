@@ -72,23 +72,23 @@ pub(super) fn generate(
     warnings: &mut Vec<String>,
 ) -> String {
     let typed = registry::routes();
-    let typed_handlers: BTreeSet<&str> = typed.iter().map(|route| route.handler).collect();
+    let found: Vec<Vec<RouteInfo>> = typed.iter().map(|entry| (entry.routes)(table)).collect();
+    let typed_routes: BTreeSet<(&str, &[String])> = found
+        .iter()
+        .flatten()
+        .map(|info| (info.uri.as_str(), info.methods.as_slice()))
+        .collect();
 
     let crate_prefix = options
         .handler_prefix
         .split("::")
         .next()
         .map(|name| format!("{name}::"));
-    let mut by_handler: BTreeMap<&str, Vec<&RouteInfo>> = BTreeMap::new();
     for info in table.iter() {
-        by_handler
-            .entry(info.handler.as_str())
-            .or_default()
-            .push(info);
         let application = crate_prefix
             .as_deref()
             .is_none_or(|prefix| info.handler.starts_with(prefix));
-        if application && !typed_handlers.contains(info.handler.as_str()) {
+        if application && !typed_routes.contains(&(info.uri.as_str(), info.methods.as_slice())) {
             warnings.push(format!(
                 "{} {} has no #[typed_route] handler ({}), so routes.ts has no helper for it",
                 info.methods.join("|"),
@@ -102,14 +102,20 @@ pub(super) fn generate(
     let mut tree = Tree::default();
     let mut forms = BTreeSet::new();
 
-    for entry in typed {
-        let Some(infos) = by_handler.get(entry.handler) else {
+    for (entry, infos) in typed.into_iter().zip(&found) {
+        if infos.is_empty() {
             warnings.push(format!(
                 "#[typed_route] {} ({}) isn't routed, so routes.ts has no helper for it",
                 entry.handler, entry.location
             ));
             continue;
-        };
+        }
+        if infos[0].handler != entry.handler {
+            warnings.push(format!(
+                "route:list names {} `{}`, but #[typed_route] recorded `{}`; the helper is named from the latter",
+                infos[0].uri, infos[0].handler, entry.handler
+            ));
+        }
         if infos.len() > 1 {
             warnings.push(format!(
                 "{} handles {} routes; its helper uses the first, {}",
@@ -120,7 +126,7 @@ pub(super) fn generate(
         }
         let Some(helper) = helper(
             entry,
-            infos[0],
+            &infos[0],
             declarations,
             &mut used,
             &mut forms,

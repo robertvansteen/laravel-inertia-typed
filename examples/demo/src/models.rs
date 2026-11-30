@@ -5,6 +5,7 @@ use ts_rs::TS;
 
 /// A person in the directory.
 #[derive(Debug, Clone, Serialize, TS)]
+#[cfg_attr(feature = "runtime-check", derive(schemars::JsonSchema))]
 pub struct User {
     pub id: u64,
     pub name: String,
