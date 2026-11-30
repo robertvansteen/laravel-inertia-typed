@@ -11,3 +11,7 @@ use crate::models::User;
 pub struct UsersShow {
     pub user: User,
 }
+
+#[derive(Serialize, TS, InertiaPage)]
+#[page("Users/Create")]
+pub struct UsersCreate {}

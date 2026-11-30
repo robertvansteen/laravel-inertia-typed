@@ -12,7 +12,7 @@ pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
-                web.append(laravel::inertia::middleware(http::middleware::HandleInertiaRequests));
+                web.append(laravel_inertia_typed::middleware(http::middleware::HandleInertiaRequests));
             });
         })
         .with_routing(|routing, _| {

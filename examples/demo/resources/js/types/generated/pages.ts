@@ -3,10 +3,13 @@
 import type { User } from './models';
 import type { SharedPageProps } from './shared';
 
+export type UsersCreate = Record<symbol, never>;
+
 export type UsersShow = { user: User, };
 
 /** Every page component, by name, with its own props. */
 export type Pages = {
+    'Users/Create': UsersCreate,
     'Users/Show': UsersShow,
 };
 
