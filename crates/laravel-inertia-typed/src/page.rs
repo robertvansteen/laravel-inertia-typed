@@ -13,6 +13,10 @@ use crate::flash::FlashData;
 /// Derive it with `#[derive(Serialize, TS, InertiaPage)]` and name the component with
 /// `#[page("Users/Show")]`. The derive registers the type, so `types:generate` emits its
 /// TypeScript and the pages check knows the component exists.
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` isn't a typed page",
+    note = "add `#[derive(Serialize, TS, InertiaPage)]` and `#[page(\"Component/Name\")]` to it"
+)]
 pub trait InertiaPage: Serialize + TS + 'static {
     /// The component name, which is the page file's path under `resources/js/pages` without
     /// its extension.

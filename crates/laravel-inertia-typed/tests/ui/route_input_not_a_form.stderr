@@ -1,0 +1,17 @@
+error[E0277]: `Untyped` isn't a typed form input
+  --> tests/ui/route_input_not_a_form.rs:13:40
+   |
+13 | pub async fn store(Valid(input): Valid<Untyped>) -> String {
+   |                                        ^^^^^^^ not a `FormInput`
+   |
+help: the trait `FormInput` is not implemented for `Untyped`
+  --> tests/ui/route_input_not_a_form.rs:7:1
+   |
+ 7 | pub struct Untyped {
+   | ^^^^^^^^^^^^^^^^^^
+   = note: add `#[derive(TS, FormInput)]` next to `#[laravel::input]`, so forms.ts declares it
+note: required by a bound in `form_input`
+  --> tests/ui/route_input_not_a_form.rs:13:40
+   |
+13 | pub async fn store(Valid(input): Valid<Untyped>) -> String {
+   |                                        ^^^^^^^ required by this bound in `form_input`

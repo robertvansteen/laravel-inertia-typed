@@ -1,0 +1,13 @@
+error: #[typed_route] can't type an optional `Params`: take it directly
+ --> tests/ui/route_optional_params.rs:5:27
+  |
+5 | pub async fn show(params: Option<Params<u64>>) -> String {
+  |                           ^^^^^^
+
+warning: unused import: `laravel::routing::Params`
+ --> tests/ui/route_optional_params.rs:1:5
+  |
+1 | use laravel::routing::Params;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

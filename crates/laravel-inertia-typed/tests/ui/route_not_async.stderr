@@ -1,0 +1,5 @@
+error: #[typed_route] needs an `async fn` handler
+ --> tests/ui/route_not_async.rs:4:5
+  |
+4 | pub fn show() -> &'static str {
+  |     ^^

@@ -1,0 +1,26 @@
+error[E0277]: `Vec<u64>` can't be typed as route parameters
+ --> tests/ui/route_unsupported_params.rs:5:39
+  |
+5 | pub async fn show(Params(ids): Params<Vec<u64>>) -> String {
+  |                                       ^^^^^^^^ unsupported `Params` type
+  |
+  = help: the trait `RouteScalar` is not implemented for `Vec<u64>`
+  = note: use a scalar (an integer, `String`, `bool` or `char`), an `Option` of one, a tuple of those, or a struct with `#[derive(Deserialize, TS, RouteParams)]`
+  = note: for a newtype of your own, implement `laravel_inertia_typed::RouteScalar` for it
+  = help: the following other types implement trait `RouteScalar`:
+            bool
+            char
+            i128
+            i16
+            i32
+            i64
+            i8
+            isize
+          and $N others
+  = note: required for `Vec<u64>` to implement `laravel_inertia_typed::RouteParam`
+  = note: required for `Vec<u64>` to implement `laravel_inertia_typed::RouteParams`
+note: required by a bound in `laravel_inertia_typed::__private::params`
+ --> src/lib.rs
+  |
+  |     pub fn params<T: crate::RouteParams>(cfg: &ts_rs::Config) -> crate::ParamsShape {
+  |                      ^^^^^^^^^^^^^^^^^^ required by this bound in `params`

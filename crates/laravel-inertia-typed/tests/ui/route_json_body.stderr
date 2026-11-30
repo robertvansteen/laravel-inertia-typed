@@ -1,0 +1,13 @@
+error: #[typed_route] types request bodies through `Valid<T>` only, not `Json<T>`: use `Valid<T>` with a `FormInput`, or remove #[typed_route]
+ --> tests/ui/route_json_body.rs:5:32
+  |
+5 | pub async fn store(Json(body): Json<serde_json::Value>) -> String {
+  |                                ^^^^
+
+warning: unused import: `laravel::http::Json`
+ --> tests/ui/route_json_body.rs:1:5
+  |
+1 | use laravel::http::Json;
+  |     ^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

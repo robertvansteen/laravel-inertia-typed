@@ -7,6 +7,10 @@ use ts_rs::TS;
 ///
 /// Each field becomes one flash key. The page's TypeScript flash type is every registered
 /// flash struct merged, with each key optional, because a request flashes only some of them.
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` isn't typed flash data",
+    note = "add `#[derive(Serialize, TS, FlashData)]` to it"
+)]
 pub trait FlashData: Serialize + TS + 'static {}
 
 /// Flashes typed data to the next page, wrapping `laravel::inertia::flash`.

@@ -8,6 +8,10 @@ use ts_rs::TS;
 
 /// Props shared with every page, such as the application's name or the signed-in user.
 /// Derive it with `#[derive(Serialize, TS, SharedProps)]`; an application has one.
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` isn't a typed shared props type",
+    note = "add `#[derive(Serialize, TS, SharedProps)]` to it"
+)]
 pub trait SharedProps: Serialize + TS + 'static {}
 
 /// An Inertia middleware whose shared props are typed. Adapt it with [`middleware`] and append
