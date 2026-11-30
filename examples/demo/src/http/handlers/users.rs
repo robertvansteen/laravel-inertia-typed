@@ -1,6 +1,10 @@
-use laravel::inertia::{self, Page, props};
 use laravel::routing::Params;
+use laravel_inertia_typed::{TypedPage, page};
 
-pub async fn show(Params(user): Params<u64>) -> Page {
-    inertia::render("Users/Show", props! { id => user, name => "Taylor" })
+use crate::http::pages::UsersShow;
+use crate::models::User;
+
+pub async fn show(Params(id): Params<u64>) -> laravel::Result<TypedPage<UsersShow>> {
+    let user = User::find(id).ok_or_else(|| laravel::abort(404))?;
+    Ok(page(UsersShow { user }))
 }

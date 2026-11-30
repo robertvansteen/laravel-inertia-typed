@@ -1,6 +1,7 @@
 //! The demo application: a users directory rendered with typed Inertia pages.
 
 pub mod http;
+pub mod models;
 pub mod testing;
 
 use laravel::Application;
@@ -16,5 +17,8 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_routing(|routing, _| {
             routing.web(http::routes::web);
+        })
+        .with_commands(|commands, _| {
+            commands.add::<laravel_inertia_typed::GenerateTypes>();
         })
 }

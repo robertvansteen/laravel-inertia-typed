@@ -1,7 +1,10 @@
-export default function Show({ id, name }: { id: number; name: string }) {
+import type { PageProps } from '../../types/generated/pages';
+
+export default function Show({ user }: PageProps<'Users/Show'>) {
     return (
-        <h1>
-            User {id}: {name}
-        </h1>
+        <main>
+            <h1>{user.name}</h1>
+            <p>{user.email}</p>
+        </main>
     );
 }
