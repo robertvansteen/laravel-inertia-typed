@@ -1,0 +1,6 @@
+/target
+node_modules
+/examples/demo/public/build
+/examples/demo/public/hot
+/examples/demo/.env
+/examples/demo/storage

@@ -1,0 +1,20 @@
+//! The demo application: a users directory rendered with typed Inertia pages.
+
+pub mod http;
+pub mod testing;
+
+use laravel::Application;
+use laravel::foundation::ApplicationBuilder;
+
+/// The application, configured for every entry point: the server, the console and tests.
+pub fn configure() -> ApplicationBuilder {
+    Application::configure()
+        .with_middleware(|middleware, _| {
+            middleware.web(|web| {
+                web.append(laravel::inertia::middleware(http::middleware::HandleInertiaRequests));
+            });
+        })
+        .with_routing(|routing, _| {
+            routing.web(http::routes::web);
+        })
+}

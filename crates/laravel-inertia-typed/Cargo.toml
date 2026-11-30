@@ -1,0 +1,13 @@
+[package]
+name = "laravel-inertia-typed"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Typed Inertia pages, shared props, flash, forms and routes for laravel-rust, with generated TypeScript"
+
+[dependencies]
+laravel.workspace = true
+laravel-inertia-typed-macros = { path = "../laravel-inertia-typed-macros", version = "=0.1.0" }
+serde.workspace = true
+serde_json.workspace = true
